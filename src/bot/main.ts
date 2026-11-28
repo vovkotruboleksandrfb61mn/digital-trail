@@ -39,17 +39,19 @@ const CONSENT = `Привіт! Я «Цифровий слід» — показу
 
 Натисніть «Погоджуюсь», щоб продовжити.`;
 
-const MENU = new Keyboard()
-  .requestContact("📱 Підтвердити номер")
-  .row()
-  .text("✉️ Email")
-  .text("🐙 GitHub")
-  .row()
-  .text("📋 Що підтверджено")
-  .text("🔍 Почати аудит")
-  .row()
-  .text("🔁 Продовжити аудит")
-  .resized();
+/** Reply keyboard for the user's current state. The audit action is «Продовжити аудит» when a
+ *  finished audit can still be resumed, otherwise «Почати аудит» — the two never appear together. */
+function menu(s: UserState): Keyboard {
+  return new Keyboard()
+    .requestContact("📱 Підтвердити номер")
+    .row()
+    .text("✉️ Email")
+    .text("🐙 GitHub")
+    .row()
+    .text("📋 Що підтверджено")
+    .text(s.lastRun && !s.lastRun.resumed ? "🔁 Продовжити аудит" : "🔍 Почати аудит")
+    .resized();
+}
 
 interface UserState {
   v: UserVerification;
@@ -114,7 +116,7 @@ bot.callbackQuery("consent", async (ctx) => {
   s.consent = true;
   await ctx.answerCallbackQuery();
   const tg = ctx.from.username ? `Ваш Telegram @${ctx.from.username} уже підтверджено.\n` : "";
-  await ctx.reply(`${tg}Додайте, що вважаєте за потрібне, і запускайте аудит.`, { reply_markup: MENU });
+  await ctx.reply(`${tg}Додайте, що вважаєте за потрібне, і запускайте аудит.`, { reply_markup: menu(s) });
 });
 
 bot.use(async (ctx, next) => {
@@ -131,9 +133,10 @@ bot.use(async (ctx, next) => {
 });
 
 bot.on("message:contact", async (ctx) => {
-  const ok = userState(ctx.from.id).v.acceptContact(ctx.message.contact);
+  const s = userState(ctx.from.id);
+  const ok = s.v.acceptContact(ctx.message.contact);
   await ctx.reply(ok ? "📱 Номер підтверджено." : "Можна підтвердити лише власний номер — скористайтеся кнопкою «📱 Підтвердити номер».", {
-    reply_markup: MENU,
+    reply_markup: menu(s),
   });
 });
 
@@ -322,14 +325,14 @@ bot.on("message:text", async (ctx) => {
           const reply = emailFailureReply(e);
           if (!reply) throw e;
           s.awaiting = undefined;
-          return ctx.reply(reply, { reply_markup: MENU });
+          return ctx.reply(reply, { reply_markup: menu(s) });
         }
         s.awaiting = "email_code";
         return ctx.reply("Код надіслано. Введіть 6 цифр із листа.");
       case "email_code": {
         const ok = s.v.checkEmail(text);
         if (ok) s.awaiting = undefined;
-        return ctx.reply(ok ? "✉️ Email підтверджено." : "Код невірний або застарів.", { reply_markup: MENU });
+        return ctx.reply(ok ? "✉️ Email підтверджено." : "Код невірний або застарів.", { reply_markup: menu(s) });
       }
       case "github": {
         const code = s.v.startGithub(text.replace(/^@/, ""));
@@ -339,7 +342,7 @@ bot.on("message:text", async (ctx) => {
         });
       }
       default:
-        return ctx.reply("Оберіть дію в меню.", { reply_markup: MENU });
+        return ctx.reply("Оберіть дію в меню.", { reply_markup: menu(s) });
     }
   } catch {
     return ctx.reply("Некоректне значення, спробуйте ще раз.");

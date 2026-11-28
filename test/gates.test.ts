@@ -81,15 +81,6 @@ describe("identifier-bound tools", () => {
     expect(allowed("web_archive", { url: "https://sub.pastebin.com/abc" })).toBe(false);
   });
 
-  it("records a finding on a seen host even when the model reformats the URL (path/query/http/www)", () => {
-    const f = (source_url: string) => allowed("record_finding", { source_url, claim: "x", category: "account", evidence: "e", confidence: "high" });
-    expect(f("https://example.org/u/sample_dev")).toBe(false); // host never appeared yet
-    state.noteUrls(["https://example.org/search?q=sample_dev"], 0);
-    expect(f("https://example.org/u/sample_dev")).toBe(true); // exact-ish, same host
-    expect(f("http://www.example.org/users/sample_dev/profile?ref=1")).toBe(true); // http + www + child + query
-    expect(f("https://never-seen.example/y")).toBe(false); // different host still blocked
-  });
-
   it("recon the domain of a verified email or a lead, nothing else", () => {
     expect(allowed("domain_recon", { domain: "example.com" })).toBe(true);
     expect(allowed("domain_recon", { domain: "https://Example.com/about" })).toBe(true);
@@ -122,10 +113,17 @@ describe("identifier-bound tools", () => {
 });
 
 describe("record_finding", () => {
-  it("requires the source to be a page we actually saw", () => {
-    expect(allowed("record_finding", { source_url: "https://made-up.example" })).toBe(false);
+  it("records any source — findings are user-rated, and investigation stays gated at web_search", () => {
+    // Dropping findings whose source URL wasn't tracked emptied real reports; the model cites
+    // reformatted/snippet URLs. Recording never investigates, so admit it either way.
+    expect(allowed("record_finding", { source_url: "https://made-up.example" })).toBe(true);
     state.noteUrls(["https://github.com/sample_dev"], 0);
     expect(allowed("record_finding", { source_url: "https://github.com/sample_dev" })).toBe(true);
+  });
+
+  it("recording a finding on an unseen page does not confirm it for lead expansion", () => {
+    state.confirmPage("https://made-up.example"); // never seen → stays unconfirmed
+    expect(allowed("register_lead", { value: "x", source_url: "https://made-up.example" })).toBe(false);
   });
 });
 

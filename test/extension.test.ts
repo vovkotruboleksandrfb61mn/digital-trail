@@ -209,7 +209,7 @@ describe("footprint extension on pi", () => {
     expect(stats?.blocked).toEqual({ bad_reference: 1 });
   });
 
-  it("rejects findings citing pages that were never seen", async () => {
+  it("records a finding even when its source page was never seen (user rates it; leads stay gated)", async () => {
     const { findings } = await runScan([
       fauxAssistantMessage(
         [fauxToolCall("record_finding", { claim: "x", category: "other", source_url: "https://made-up.example", evidence: "x", confidence: "high" })],
@@ -217,7 +217,7 @@ describe("footprint extension on pi", () => {
       ),
       fauxAssistantMessage([fauxText("Готово.")]),
     ]);
-    expect(findings).toHaveLength(0);
+    expect(findings).toHaveLength(1);
   });
 
   it("feeds unregistered entities seen in tool output back as diagnostics on the next turn", async () => {
