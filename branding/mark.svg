@@ -1,0 +1,9 @@
+<svg viewBox="0 0 64 70" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Цифровий слід">
+  <title>Цифровий слід — mark</title>
+  <!-- the trail arriving -->
+  <path d="M5 64 Q19 61 30 55" stroke="#2F6BFF" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="0.1 5.2" opacity="0.5"/>
+  <!-- the trail becomes a shield (dotted outline) -->
+  <path d="M14 14 H50 V30 C50 42 42 49.5 32 54 C22 49.5 14 42 14 30 Z" stroke="#2F6BFF" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="0.1 5.4"/>
+  <!-- protected -->
+  <path d="M24 31 l5.5 6.5 L42 23" stroke="#F5A524" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

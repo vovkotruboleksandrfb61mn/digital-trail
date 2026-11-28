@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Цифровий слід</title>
+<meta name="description" content="Візуальна айдентика проєкту «Цифровий слід»: логотип, іконка, палітра, типографіка.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0E1726; --ink2:#17202E; --blue:#2F6BFF; --amber:#F5A524;
+    --paper:#FAFAF7; --card:#FFFFFF; --slate:#5B6B7F; --line:#E7E9ED;
+    --text:#0E1726; --sub:#5B6B7F; --bg:#F2F3F1;
+  }
+  :root:not([data-theme="light"]){ }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --card:#17202E; --line:#27313F; --text:#EAF0F8; --sub:#93A2B5; --bg:#0B111B;
+    }
+  }
+  :root[data-theme="dark"]{ --card:#17202E; --line:#27313F; --text:#EAF0F8; --sub:#93A2B5; --bg:#0B111B; }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:Manrope,'Segoe UI',system-ui,Arial,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.5}
+  .wrap{max-width:960px;margin:0 auto;padding:0 16px 72px}
+  h2{font-size:13px;letter-spacing:2px;text-transform:uppercase;color:var(--sub);font-weight:700;margin:48px 0 16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px}
+  .grid{display:grid;gap:16px}
+  @media(min-width:640px){.cols2{grid-template-columns:1fr 1fr}.cols3{grid-template-columns:1fr 1fr 1fr}}
+  /* hero */
+  .hero{background:var(--ink);border-radius:20px;padding:40px 28px;margin-top:24px;color:#fff;overflow:hidden}
+  .lock{display:flex;align-items:center;gap:16px}
+  .lock .mk{width:60px;height:66px;flex:none}
+  .wm{font-weight:800;font-size:30px;line-height:1;color:#fff;letter-spacing:-.4px}
+  .wm small{display:block;font-weight:600;font-size:11px;letter-spacing:2.4px;color:#8CA0B8;margin-top:8px}
+  .tag{margin:26px 0 0;font-size:19px;font-weight:600;color:#D7E0EC;max-width:30ch}
+  .tag b{color:var(--amber);font-weight:700}
+  /* logo panels */
+  .logobox{display:flex;align-items:center;justify-content:center;min-height:180px;border-radius:16px}
+  .on-paper{background:var(--paper)}
+  .on-ink{background:var(--ink)}
+  .logobox svg{width:92px;height:auto}
+  .cap{font-size:12px;color:var(--sub);padding:12px 16px;border-top:1px solid var(--line)}
+  /* icon */
+  .iconrow{display:flex;gap:22px;align-items:center;flex-wrap:wrap;padding:24px}
+  .ic{width:80px;height:80px}
+  .ic.sm{width:48px;height:48px}
+  .circle{width:80px;height:80px;border-radius:50%;overflow:hidden;background:var(--ink);display:flex;align-items:center;justify-content:center}
+  .circle svg{width:80px;height:80px}
+  .ichint{font-size:12px;color:var(--sub)}
+  /* palette */
+  .sw{border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+  .chip{height:92px}
+  .meta{padding:12px 14px;background:var(--card)}
+  .meta b{display:block;font-size:14px}
+  .meta span{font-size:12px;color:var(--sub)}
+  .hex{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:var(--sub)}
+  /* type */
+  .type{padding:24px}
+  .type .d{font-weight:800;font-size:34px;letter-spacing:-.5px;margin:0 0 4px}
+  .type .h{font-weight:700;font-size:20px;margin:16px 0 4px}
+  .type .b{font-weight:500;font-size:15px;color:var(--text);margin:14px 0 2px}
+  .type .s{font-weight:600;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--sub);margin-top:16px}
+  .type .lab{font-size:11px;color:var(--sub);font-weight:600}
+  /* usage */
+  .u{padding:20px}
+  .u .k{display:flex;gap:8px;align-items:center;font-weight:700;font-size:14px;margin-bottom:8px}
+  .dot{width:9px;height:9px;border-radius:50%}
+  .ok{background:#2BA565}.no{background:#E0564E}
+  .u ul{margin:0;padding-left:18px}
+  .u li{font-size:13.5px;color:var(--sub);margin:5px 0}
+  .lead{font-size:16px;color:var(--sub);max-width:60ch;margin:6px 0 0}
+  .clear{display:flex;align-items:center;justify-content:center;padding:24px;background:var(--paper);border-radius:16px}
+  .clearbox{position:relative;padding:28px;border:1px dashed #C7CDD6;border-radius:12px}
+  .clearbox svg{width:72px;height:auto;display:block}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <div class="lock">
+      <svg class="mk" viewBox="0 0 64 70" fill="none" aria-label="Цифровий слід">
+        <path d="M5 64 Q19 61 30 55" stroke="#2F6BFF" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="0.1 5.2" opacity="0.55"/>
+        <path d="M14 14 H50 V30 C50 42 42 49.5 32 54 C22 49.5 14 42 14 30 Z" stroke="#4C83FF" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="0.1 5.4"/>
+        <path d="M24 31 l5.5 6.5 L42 23" stroke="#F5A524" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div class="wm">Цифровий слід<small>DIGITAL TRAIL · САМОАУДИТ</small></div>
+    </div>
+    <p class="tag">Побачте свій слід <b>першими</b> — раніше за будь-кого іншого.</p>
+  </div>
+
+  <h2>Логотип</h2>
+  <p class="lead">Слід із крапок складається у щит — те, що лишає відбиток, стає тим, що ви захищаєте. Бурштинова галочка = «під контролем».</p>
+  <div class="grid cols2" style="margin-top:16px">
+    <div class="card">
+      <div class="logobox on-paper">
+        <svg viewBox="0 0 64 70" fill="none" aria-label="Цифровий слід">
+          <path d="M5 64 Q19 61 30 55" stroke="#2F6BFF" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="0.1 5.2" opacity="0.5"/>
+          <path d="M14 14 H50 V30 C50 42 42 49.5 32 54 C22 49.5 14 42 14 30 Z" stroke="#2F6BFF" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="0.1 5.4"/>
+          <path d="M24 31 l5.5 6.5 L42 23" stroke="#F5A524" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="cap">Основний — на світлому</div>
+    </div>
+    <div class="card">
+      <div class="logobox on-ink">
+        <svg viewBox="0 0 64 70" fill="none" aria-label="Цифровий слід">
+          <path d="M5 64 Q19 61 30 55" stroke="#4C83FF" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="0.1 5.2" opacity="0.6"/>
+          <path d="M14 14 H50 V30 C50 42 42 49.5 32 54 C22 49.5 14 42 14 30 Z" stroke="#4C83FF" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="0.1 5.4"/>
+          <path d="M24 31 l5.5 6.5 L42 23" stroke="#F5A524" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="cap">Інверсія — на чорнилі</div>
+    </div>
+  </div>
+
+  <h2>Іконка · аватар бота</h2>
+  <div class="card">
+    <div class="iconrow">
+      <svg class="ic" viewBox="0 0 80 80" fill="none" aria-label="Іконка">
+        <rect width="80" height="80" rx="18" fill="#0E1726"/>
+        <path d="M24 24 H56 V40 C56 51 49 57.5 40 61 C31 57.5 24 51 24 40 Z" stroke="#4C83FF" stroke-width="2.8" stroke-linecap="round" stroke-dasharray="0.1 5.6"/>
+        <path d="M33 41 l5 6 L50 33" stroke="#F5A524" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div class="circle">
+        <svg viewBox="0 0 80 80" fill="none" aria-label="Аватар">
+          <rect width="80" height="80" fill="#0E1726"/>
+          <path d="M24 24 H56 V40 C56 51 49 57.5 40 61 C31 57.5 24 51 24 40 Z" stroke="#4C83FF" stroke-width="2.8" stroke-linecap="round" stroke-dasharray="0.1 5.6"/>
+          <path d="M33 41 l5 6 L50 33" stroke="#F5A524" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <svg class="ic sm" viewBox="0 0 80 80" fill="none" aria-label="Мала іконка">
+        <rect width="80" height="80" rx="18" fill="#0E1726"/>
+        <path d="M24 24 H56 V40 C56 51 49 57.5 40 61 C31 57.5 24 51 24 40 Z" stroke="#4C83FF" stroke-width="2.8" stroke-linecap="round" stroke-dasharray="0.1 5.6"/>
+        <path d="M33 41 l5 6 L50 33" stroke="#F5A524" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="ichint">Rounded square · Telegram-аватар (коло) · 48 px — лишається читомою</span>
+    </div>
+  </div>
+
+  <h2>Палітра</h2>
+  <div class="grid cols3">
+    <div class="sw"><div class="chip" style="background:#0E1726"></div><div class="meta"><b>Чорнило</b><span>фон, текст</span><div class="hex">#0E1726</div></div></div>
+    <div class="sw"><div class="chip" style="background:#2F6BFF"></div><div class="meta"><b>Синій</b><span>основний · довіра</span><div class="hex">#2F6BFF</div></div></div>
+    <div class="sw"><div class="chip" style="background:#F5A524"></div><div class="meta"><b>Бурштин</b><span>акцент · «захищено»</span><div class="hex">#F5A524</div></div></div>
+    <div class="sw"><div class="chip" style="background:#FAFAF7;border-bottom:1px solid var(--line)"></div><div class="meta"><b>Папір</b><span>світлий фон</span><div class="hex">#FAFAF7</div></div></div>
+    <div class="sw"><div class="chip" style="background:#5B6B7F"></div><div class="meta"><b>Слейт</b><span>другорядний текст</span><div class="hex">#5B6B7F</div></div></div>
+    <div class="sw"><div class="chip" style="background:#2BA565"></div><div class="meta"><b>Зелений</b><span>стан «безпечно»</span><div class="hex">#2BA565</div></div></div>
+  </div>
+
+  <h2>Типографіка — Manrope</h2>
+  <div class="card type">
+    <div class="lab">Display · 800</div>
+    <p class="d">Цифровий слід</p>
+    <div class="lab">Heading · 700</div>
+    <p class="h">Що про вас відомо з відкритих джерел</p>
+    <div class="lab">Body · 500</div>
+    <p class="b">Агент працює лише за вашими підтвердженими ідентифікаторами й показує, що зміг би зібрати сторонній.</p>
+    <div class="s">Label · 600 · caps · tracking</div>
+  </div>
+
+  <h2>Використання</h2>
+  <div class="grid cols2">
+    <div class="card u">
+      <div class="k"><span class="dot ok"></span>Робіть</div>
+      <ul>
+        <li>Лишайте вільне поле навколо знака (≥ висота щита).</li>
+        <li>Інверсія — лише синій+бурштин на чорнилі.</li>
+        <li>Мінімальний розмір іконки — 48 px.</li>
+      </ul>
+    </div>
+    <div class="card u">
+      <div class="k"><span class="dot no"></span>Не робіть</div>
+      <ul>
+        <li>Не перефарбовуйте щит або галочку в інші кольори.</li>
+        <li>Не розтягуйте й не нахиляйте знак.</li>
+        <li>Не ставте на строкатий фон чи фото без підкладки.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>Захисне поле</h2>
+  <div class="clear">
+    <div class="clearbox">
+      <svg viewBox="0 0 64 70" fill="none" aria-label="Захисне поле">
+        <path d="M5 64 Q19 61 30 55" stroke="#2F6BFF" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="0.1 5.2" opacity="0.5"/>
+        <path d="M14 14 H50 V30 C50 42 42 49.5 32 54 C22 49.5 14 42 14 30 Z" stroke="#2F6BFF" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="0.1 5.4"/>
+        <path d="M24 31 l5.5 6.5 L42 23" stroke="#F5A524" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

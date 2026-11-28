@@ -1,0 +1,15 @@
+node_modules
+dist/
+coverage/
+# Scan outputs and audit logs contain personal data: never commit
+data/
+runs/
+# Secrets
+.env
+
+# Agent worktrees
+.worktrees/
+.claude/
+
+# Presentation lives on Google Drive (linked in README), not in the repo
+presentation/
