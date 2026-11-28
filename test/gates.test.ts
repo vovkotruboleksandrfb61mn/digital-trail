@@ -81,6 +81,15 @@ describe("identifier-bound tools", () => {
     expect(allowed("web_archive", { url: "https://sub.pastebin.com/abc" })).toBe(false);
   });
 
+  it("records a finding on a seen host even when the model reformats the URL (path/query/http/www)", () => {
+    const f = (source_url: string) => allowed("record_finding", { source_url, claim: "x", category: "account", evidence: "e", confidence: "high" });
+    expect(f("https://example.org/u/sample_dev")).toBe(false); // host never appeared yet
+    state.noteUrls(["https://example.org/search?q=sample_dev"], 0);
+    expect(f("https://example.org/u/sample_dev")).toBe(true); // exact-ish, same host
+    expect(f("http://www.example.org/users/sample_dev/profile?ref=1")).toBe(true); // http + www + child + query
+    expect(f("https://never-seen.example/y")).toBe(false); // different host still blocked
+  });
+
   it("recon the domain of a verified email or a lead, nothing else", () => {
     expect(allowed("domain_recon", { domain: "example.com" })).toBe(true);
     expect(allowed("domain_recon", { domain: "https://Example.com/about" })).toBe(true);

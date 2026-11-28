@@ -158,6 +158,17 @@ export class ScanState {
     return best;
   }
 
+  /** Laxer than seen(): a page on a host that already appeared in this scan's results.
+   *  Tolerates child paths, query strings, and http/https/www reformatting. Used only to admit
+   *  record_finding — the model routinely cites a seen page under a slightly rewritten URL, and an
+   *  exact-match requirement silently dropped every finding. The host must still have appeared. */
+  seenHost(url: string): boolean {
+    const h = hostOf(url);
+    if (!h) return false;
+    for (const seen of this.urlDepth.keys()) if (hostOf(seen) === h) return true;
+    return false;
+  }
+
   confirmPage(url: string): void {
     const u = normalizeUrl(url);
     if (u && this.urlDepth.has(u)) this.confirmed.add(u);
@@ -387,7 +398,12 @@ export function checkToolCall(name: string, args: Record<string, unknown>, state
     }
 
     case "record_finding":
-      return state.seen(str("source_url")) ? ALLOW : deny("unseen_url", "source URL was never seen in this scan");
+      // Admit when the exact page was seen, or when its host already appeared in results. GLM
+      // routinely cites a seen page under a reformatted URL (child path, query, http/https/www);
+      // requiring an exact match silently dropped every finding, leaving reports empty.
+      return state.seen(str("source_url")) || state.seenHost(str("source_url"))
+        ? ALLOW
+        : deny("unseen_url", "source URL's host never appeared in this scan");
 
     default:
       return deny("unknown_tool", `unknown tool ${name}`);
@@ -402,6 +418,15 @@ function isTokenChar(ch: string | undefined): boolean {
 
 function deny(code: DenyCode, reason: string): GateDecision {
   return { allow: false, code, reason };
+}
+
+/** Host of a URL, lowercased and without a leading "www.". Used for origin-level seen checks. */
+function hostOf(raw: string): string | undefined {
+  try {
+    return new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`).host.replace(/^www\./, "").toLowerCase();
+  } catch {
+    return undefined;
+  }
 }
 
 function normalizeUrl(raw: string): string | undefined {
