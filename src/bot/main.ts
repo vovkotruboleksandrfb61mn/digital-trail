@@ -8,12 +8,11 @@ import { Bot, type Context, InlineKeyboard, Keyboard } from "grammy";
 import { loadEnv } from "../config.js";
 import type { Finding } from "../tools/findings.js";
 import { Access, parseIds } from "./access.js";
-import { EmailCodeLimits, EmailNotConfiguredError, EmailRateLimitError, createEmailSender } from "./email.js";
 import { type Report, ReportStore } from "./reports.js";
 import { type ResumeInput, runScan } from "./scan.js";
 import type { ResumeStateData } from "../extension.js";
 import { ATTRIBUTE_LABELS, StatsBook, type Verdict } from "./statsbook.js";
-import { type SendEmailCode, UserVerification } from "./verification.js";
+import { UserVerification } from "./verification.js";
 import { createReportServer } from "./webapp.js";
 
 loadEnv();
@@ -43,12 +42,13 @@ const CONSENT = `Привіт! Я «Цифровий слід» — показу
  *  finished audit can still be resumed, otherwise «Почати аудит» — the two never appear together. */
 function menu(s: UserState): Keyboard {
   return new Keyboard()
-    .requestContact("📱 Підтвердити номер")
+    .requestContact("📱 Телефон")
+    .text("👤 Ім'я (ПІБ)")
     .row()
     .text("✉️ Email")
     .text("🐙 GitHub")
     .row()
-    .text("📋 Що підтверджено")
+    .text("📋 Що введено")
     .text(s.lastRun && !s.lastRun.resumed ? "🔁 Продовжити аудит" : "🔍 Почати аудит")
     .resized();
 }
@@ -56,7 +56,7 @@ function menu(s: UserState): Keyboard {
 interface UserState {
   v: UserVerification;
   consent: boolean;
-  awaiting?: "email" | "email_code" | "github";
+  awaiting?: "email" | "github" | "name";
   scanning: boolean;
   lastScan?: number;
   /** Last audit's snapshot for «Продовжити аудит» — in memory only, like the report. */
@@ -73,8 +73,6 @@ const userState = (id: number, username?: string): UserState => {
   return s;
 };
 
-const sendEmailCode = createEmailSender();
-const emailLimits = new EmailCodeLimits();
 
 const bot = new Bot(token);
 
@@ -135,30 +133,29 @@ bot.use(async (ctx, next) => {
 bot.on("message:contact", async (ctx) => {
   const s = userState(ctx.from.id);
   const ok = s.v.acceptContact(ctx.message.contact);
-  await ctx.reply(ok ? "📱 Номер підтверджено." : "Можна підтвердити лише власний номер — скористайтеся кнопкою «📱 Підтвердити номер».", {
+  await ctx.reply(ok ? "📱 Номер додано." : "Можна поділитися лише власним контактом. Або введіть номер кнопкою «📱 Телефон» вручну.", {
     reply_markup: menu(s),
   });
 });
 
 bot.hears("✉️ Email", async (ctx) => {
   userState(ctx.from!.id).awaiting = "email";
-  await ctx.reply("Надішліть адресу email — я відправлю на неї код.");
+  await ctx.reply("Введіть вашу адресу email.");
 });
 
 bot.hears("🐙 GitHub", async (ctx) => {
   userState(ctx.from!.id).awaiting = "github";
-  await ctx.reply("Надішліть ваш логін GitHub.");
+  await ctx.reply("Введіть ваш логін GitHub (без @).");
 });
 
-bot.hears("📋 Що підтверджено", async (ctx) => {
+bot.hears("👤 Ім'я (ПІБ)", async (ctx) => {
+  userState(ctx.from!.id).awaiting = "name";
+  await ctx.reply("Введіть повне ПІБ: Прізвище Ім'я По-батькові (по-батькові допомагає відсіяти однофамільців у реєстрі).");
+});
+
+bot.hears("📋 Що введено", async (ctx) => {
   const ids = userState(ctx.from!.id).v.identity().identifiers;
-  await ctx.reply(ids.length ? ids.map((i) => `✅ ${i.platform ?? i.kind}: ${i.value}`).join("\n") : "Поки нічого не підтверджено.");
-});
-
-bot.callbackQuery("gh_check", async (ctx) => {
-  await ctx.answerCallbackQuery();
-  const ok = await userState(ctx.from.id).v.checkGithub();
-  await ctx.reply(ok ? "🐙 GitHub підтверджено. Код з біо можна прибрати." : "Код у біо не знайдено. Збережіть профіль і спробуйте ще раз.");
+  await ctx.reply(ids.length ? ids.map((i) => `• ${i.platform ?? i.kind}: ${i.value}`).join("\n") : "Поки нічого не введено.");
 });
 
 bot.hears("🔍 Почати аудит", async (ctx) => {
@@ -318,28 +315,20 @@ bot.on("message:text", async (ctx) => {
   const text = ctx.message.text.trim();
   try {
     switch (s.awaiting) {
-      case "email":
-        try {
-          await s.v.startEmail(text, emailLimits.wrap(ctx.from.id, sendEmailCode));
-        } catch (e) {
-          const reply = emailFailureReply(e);
-          if (!reply) throw e;
-          s.awaiting = undefined;
-          return ctx.reply(reply, { reply_markup: menu(s) });
-        }
-        s.awaiting = "email_code";
-        return ctx.reply("Код надіслано. Введіть 6 цифр із листа.");
-      case "email_code": {
-        const ok = s.v.checkEmail(text);
-        if (ok) s.awaiting = undefined;
-        return ctx.reply(ok ? "✉️ Email підтверджено." : "Код невірний або застарів.", { reply_markup: menu(s) });
+      case "email": {
+        const ok = s.v.setEmail(text);
+        s.awaiting = undefined;
+        return ctx.reply(ok ? "✉️ Email додано." : "Некоректна адреса email. Спробуйте ще раз.", { reply_markup: menu(s) });
       }
       case "github": {
-        const code = s.v.startGithub(text.replace(/^@/, ""));
+        const ok = s.v.setGithub(text);
         s.awaiting = undefined;
-        return ctx.reply(`Додайте в біо профілю GitHub цей код і натисніть «Перевірити»:\n\n${code}`, {
-          reply_markup: new InlineKeyboard().text("🔄 Перевірити", "gh_check"),
-        });
+        return ctx.reply(ok ? "🐙 GitHub додано." : "Некоректний логін GitHub.", { reply_markup: menu(s) });
+      }
+      case "name": {
+        const ok = s.v.setName(text);
+        s.awaiting = undefined;
+        return ctx.reply(ok ? "👤 Ім'я додано." : "Введіть повне ПІБ — 2–4 слова (Прізвище Ім'я По-батькові).", { reply_markup: menu(s) });
       }
       default:
         return ctx.reply("Оберіть дію в меню.", { reply_markup: menu(s) });
@@ -350,22 +339,6 @@ bot.on("message:text", async (ctx) => {
 });
 
 bot.catch((err) => console.error("bot error", err.error));
-
-/** User-facing text for a failed code send; undefined for a malformed address. Logs never name the address or code. */
-function emailFailureReply(e: unknown): string | undefined {
-  if (e instanceof EmailRateLimitError) {
-    return e.reason === "codes_per_hour"
-      ? "Забагато кодів за останню годину. Спробуйте трохи пізніше."
-      : "За добу можна перевірити не більше 3 різних адрес. Спробуйте завтра.";
-  }
-  if (e instanceof EmailNotConfiguredError) {
-    console.error("[email-otp] sending is not configured");
-    return "На жаль, email-підтвердження тимчасово недоступне. Спробуйте пізніше або підтвердіть номер чи GitHub.";
-  }
-  if (e instanceof Error && e.message === "invalid email") return undefined;
-  console.error("[email-otp]", e instanceof Error ? e.message : "send failed");
-  return "Не вдалося надіслати лист. Перевірте адресу або спробуйте пізніше.";
-}
 
 /** Telegram plain text: drop Markdown markers the model uses. */
 function plain(md: string): string {
@@ -384,11 +357,9 @@ function chunks(text: string, size = 3900): string[] {
   return out;
 }
 
-// Reports live in memory for at most 72 hours.
-// Reports expire in the ReportStore; email rate-limit buckets are pruned on the same tick.
+// Reports live in memory for at most 72 hours; the ReportStore expires them on this tick.
 setInterval(() => {
   reports.sweep();
-  emailLimits.prune();
 }, 3_600_000).unref();
 
 // The report Mini App is served by this process so it reads the same in-memory reports.

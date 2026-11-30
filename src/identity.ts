@@ -12,6 +12,7 @@ export type VerificationMethod =
   | "bio_code" // one-time code placed in the profile bio
   | "kep" // qualified e-signature; name taken from the certificate
   | "wallet_signature" // EIP-191 signature of a one-time challenge
+  | "self_declared" // entered by the user about themselves (self-audit; taken as given, no proof)
   | "dev_self"; // the author's own identifiers in local development only
 
 const METHODS: ReadonlySet<string> = new Set([
@@ -21,6 +22,7 @@ const METHODS: ReadonlySet<string> = new Set([
   "bio_code",
   "kep",
   "wallet_signature",
+  "self_declared",
   "dev_self",
 ]);
 

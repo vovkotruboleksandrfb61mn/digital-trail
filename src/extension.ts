@@ -280,9 +280,18 @@ export function footprintExtension(opts: FootprintOptions = {}): ExtensionFactor
     const onConfirmedPage = async (s: Scan, f: Finding): Promise<void> => {
       if (opts.registryLookup && !s.registryOk && s.registryAttempts < 2) await recordRegistry(s);
       if (opts.phoneLookup && !s.phoneOk && s.phoneAttempts < 2) await recordPhoneLookup(s);
-      const m = /^https?:\/\/github\.com\/([A-Za-z0-9][A-Za-z0-9-]{0,38})(?:\/|$)/i.exec(f.source_url);
-      const user = m?.[1];
-      if (opts.commitEmails && user && !RESERVED_GH.has(user.toLowerCase()) && !s.autoDone.has(user.toLowerCase())) await recordCommitEmailsFor(s, user);
+      // Git author-email leaks: every GitHub username the user entered, plus any GitHub profile
+      // page the agent confirmed. recordCommitEmailsFor dedupes by username (s.autoDone).
+      const fromPage = /^https?:\/\/github\.com\/([A-Za-z0-9][A-Za-z0-9-]{0,38})(?:\/|$)/i.exec(f.source_url)?.[1];
+      const githubUsers = new Set<string>([
+        ...s.state.identity.identifiers.filter((i) => i.kind === "username" && i.platform === "github").map((i) => i.value),
+        ...(fromPage ? [fromPage] : []),
+      ]);
+      if (opts.commitEmails) {
+        for (const user of githubUsers) {
+          if (!RESERVED_GH.has(user.toLowerCase()) && !s.autoDone.has(user.toLowerCase())) await recordCommitEmailsFor(s, user);
+        }
+      }
     };
 
     pi.on("session_start", () => {
